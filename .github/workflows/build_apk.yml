@@ -1,0 +1,120 @@
+name: Flutter Android & iOS CI/CD
+
+# Note: GitHub Actions minutes are FREE and unlimited for public repositories (both Ubuntu & macOS runners).
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Target Platform"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - android
+          - ios
+      build_mode:
+        description: "Build Mode"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+          - split-per-abi
+  push:
+    branches: [main, master]
+
+jobs:
+  build_android:
+    name: Build Android APK
+    if: ${{ github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'android' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter 3.29.3
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+          channel: stable
+          cache: true
+
+      - name: Ensure Android project files
+        run: flutter create --platforms=android --org com.studio .
+
+      - name: Install pub dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build Android APK
+        run: |
+          MODE="${{ github.event.inputs.build_mode || 'release' }}"
+          if [ "$MODE" = "debug" ]; then
+            flutter build apk --debug
+          elif [ "$MODE" = "split-per-abi" ]; then
+            flutter build apk --split-per-abi
+          else
+            flutter build apk --release
+          fi
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: notedart-android-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 14
+
+  build_ios:
+    name: Build iOS (No-Codesign IPA)
+    if: ${{ github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'ios' }}
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.29.3
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+          channel: stable
+          cache: true
+
+      - name: Ensure iOS project files
+        run: flutter create --platforms=ios --org com.studio .
+
+      - name: Install pub dependencies
+        run: flutter pub get
+
+      - name: Build iOS Release (no-codesign)
+        run: |
+          MODE="${{ github.event.inputs.build_mode || 'release' }}"
+          if [ "$MODE" = "debug" ]; then
+            flutter build ios --debug --no-codesign
+          else
+            flutter build ios --release --no-codesign
+          fi
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r "notedart-ios-unsigned.ipa" Payload
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: notedart-ios-ipa
+          path: build/ios/ipa/notedart-ios-unsigned.ipa
+          retention-days: 14

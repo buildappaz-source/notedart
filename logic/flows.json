@@ -1,0 +1,68 @@
+{
+  "stateMode": "reactive",
+  "stateVars": [
+    {
+      "id": "sv_1",
+      "name": "counter",
+      "type": "int",
+      "initialValue": "0",
+      "description": "Main reactive counter"
+    },
+    {
+      "id": "sv_2",
+      "name": "sliderValue",
+      "type": "double",
+      "initialValue": "72",
+      "description": "Completion percentage"
+    },
+    {
+      "id": "sv_3",
+      "name": "syncEnabled",
+      "type": "bool",
+      "initialValue": "true",
+      "description": "Live device sync toggle"
+    },
+    {
+      "id": "sv_4",
+      "name": "noteText",
+      "type": "String",
+      "initialValue": "''",
+      "description": "Current user input note"
+    }
+  ],
+  "logicFlows": [
+    {
+      "id": "flow_inc",
+      "name": "IncrementCounterFlow",
+      "screenId": "scr_homescreen_dtih",
+      "trigger": "onPressed",
+      "steps": [
+        {
+          "id": "st_1",
+          "type": "updateState",
+          "stateVarName": "counter",
+          "operation": "increment",
+          "value": "1"
+        },
+        {
+          "id": "st_2",
+          "type": "showSnackbar",
+          "message": "Sayğac yeniləndi"
+        }
+      ]
+    },
+    {
+      "id": "flow_nav",
+      "name": "OpenDetailsFlow",
+      "screenId": "scr_homescreen_dtih",
+      "trigger": "onTap",
+      "steps": [
+        {
+          "id": "st_3",
+          "type": "navigate",
+          "targetScreenId": "scr_detailsscreen_44fz"
+        }
+      ]
+    }
+  ]
+}

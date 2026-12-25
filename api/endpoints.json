@@ -1,0 +1,146 @@
+{
+  "baseUrl": "https://jsonplaceholder.typicode.com",
+  "clientType": "dio",
+  "timeoutMs": 15000,
+  "defaultHeaders": [
+    {
+      "key": "Content-Type",
+      "value": "application/json",
+      "enabled": true
+    },
+    {
+      "key": "Accept",
+      "value": "application/json",
+      "enabled": true
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "ep_list",
+      "name": "getInventoryList",
+      "method": "GET",
+      "path": "/inventory",
+      "description": "Siyahını gətir",
+      "authType": "bearer",
+      "modelName": "InventoryDto",
+      "statusCode": 200,
+      "queryParams": [
+        {
+          "key": "page",
+          "value": "1",
+          "enabled": true
+        },
+        {
+          "key": "limit",
+          "value": "20",
+          "enabled": true
+        }
+      ],
+      "headers": [],
+      "requestBody": null,
+      "responseExample": [
+        {
+          "id": 1,
+          "title": "REST API nümunə",
+          "completed": false,
+          "userId": 1
+        },
+        {
+          "id": 2,
+          "title": "SQLite sinxronu",
+          "completed": true,
+          "userId": 1
+        }
+      ]
+    },
+    {
+      "id": "ep_detail",
+      "name": "getInventoryDtoById",
+      "method": "GET",
+      "path": "/inventory/{id}",
+      "description": "ID üzrə detal",
+      "authType": "bearer",
+      "modelName": "InventoryDto",
+      "statusCode": 200,
+      "queryParams": [],
+      "headers": [],
+      "requestBody": null,
+      "responseExample": {
+        "id": 1,
+        "title": "REST API nümunə",
+        "completed": false,
+        "userId": 1
+      }
+    },
+    {
+      "id": "ep_create",
+      "name": "createInventoryDto",
+      "method": "POST",
+      "path": "/inventory",
+      "description": "Yeni qeyd yarat",
+      "authType": "bearer",
+      "modelName": "InventoryDto",
+      "statusCode": 201,
+      "queryParams": [],
+      "headers": [
+        {
+          "key": "X-Source",
+          "value": "fluttercraft",
+          "enabled": true
+        }
+      ],
+      "requestBody": {
+        "title": "Yeni qeyd",
+        "completed": false,
+        "userId": 1
+      },
+      "responseExample": {
+        "id": 101,
+        "title": "Yeni qeyd",
+        "completed": false,
+        "userId": 1
+      }
+    },
+    {
+      "id": "ep_update",
+      "name": "updateInventoryDto",
+      "method": "PUT",
+      "path": "/inventory/{id}",
+      "description": "Mövcud qeydi yenilə",
+      "authType": "bearer",
+      "modelName": "InventoryDto",
+      "statusCode": 200,
+      "queryParams": [],
+      "headers": [],
+      "requestBody": {
+        "id": 1,
+        "title": "Yenilənmiş qeyd",
+        "completed": true,
+        "userId": 1
+      },
+      "responseExample": {
+        "id": 1,
+        "title": "Yenilənmiş qeyd",
+        "completed": true,
+        "userId": 1
+      }
+    },
+    {
+      "id": "ep_delete",
+      "name": "deleteInventoryDto",
+      "method": "DELETE",
+      "path": "/inventory/{id}",
+      "description": "Qeydi sil",
+      "authType": "bearer",
+      "modelName": "DeleteResponse",
+      "statusCode": 200,
+      "queryParams": [],
+      "headers": [],
+      "requestBody": null,
+      "responseExample": {
+        "deleted": true,
+        "id": 1
+      }
+    }
+  ]
+}
